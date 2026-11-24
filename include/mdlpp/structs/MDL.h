@@ -93,7 +93,7 @@ struct Bone {
 	sourcepp::math::Vec3f rotationEuler;
 	sourcepp::math::Vec3f positionScale;
 	sourcepp::math::Vec3f rotationScale;
-	sourcepp::math::Mat3x4f poseToBose;
+	sourcepp::math::Mat3x4f poseToBone;
 	sourcepp::math::Quat alignment;
 	Flags flags;
 	int32_t procType;

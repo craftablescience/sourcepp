@@ -316,7 +316,7 @@ bool MDL::open(const std::byte* data, std::size_t size) {
 			.read(bone.rotationEuler)
 			.read(bone.positionScale)
 			.read(bone.rotationScale)
-			.read(bone.poseToBose)
+			.read(bone.poseToBone)
 			.read(bone.alignment)
 			.read(bone.flags)
 			.read(bone.procType)
