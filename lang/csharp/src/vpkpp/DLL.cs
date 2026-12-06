@@ -189,6 +189,12 @@ internal static partial class DLL
 	public static partial nint vpkpp_wad3_open(string path, EntryCallbackNative? callback);
 
 	[LibraryImport(Name, StringMarshalling = StringMarshalling.Utf8)]
+	public static partial nint vpkpp_wad_dr_create(string path);
+
+	[LibraryImport(Name, StringMarshalling = StringMarshalling.Utf8)]
+	public static partial nint vpkpp_wad_dr_open(string path, EntryCallbackNative? callback);
+
+	[LibraryImport(Name, StringMarshalling = StringMarshalling.Utf8)]
 	public static partial nint vpkpp_xzp_open(string path, EntryCallbackNative? callback);
 
 	[LibraryImport(Name, StringMarshalling = StringMarshalling.Utf8)]

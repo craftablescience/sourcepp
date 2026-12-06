@@ -354,6 +354,13 @@ inline void register_python(py::module_& m) {
 		.def_static("create", &WAD3::create, "path"_a)
 		.def_static("open", &WAD3::open, "path"_a, "callback"_a = nullptr);
 
+	vpkpp.attr("WAD_DR_SIGNATURE") = WAD_DR_SIGNATURE;
+	vpkpp.attr("WAD_DR_EXTENSION") = WAD_DR_EXTENSION;
+
+	py::class_<WAD_DR, PackFileReadOnly>(vpkpp, "WAD_DR")
+		.def_static("create", &WAD_DR::create, "path"_a)
+		.def_static("open", &WAD_DR::open, "path"_a, "callback"_a = nullptr);
+
 	vpkpp.attr("XZP_HEADER_SIGNATURE") = XZP_HEADER_SIGNATURE;
 	vpkpp.attr("XZP_FOOTER_SIGNATURE") = XZP_FOOTER_SIGNATURE;
 	vpkpp.attr("XZP_EXTENSION") = XZP_EXTENSION;

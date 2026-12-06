@@ -23,6 +23,7 @@
 #include "format/VPK.h"
 #include "format/VPK_VTMB.h"
 #include "format/WAD3.h"
+#include "format/WAD_DR.h"
 #include "format/XZP.h"
 #include "format/ZIP.h"
 #include "Attribute.h"
