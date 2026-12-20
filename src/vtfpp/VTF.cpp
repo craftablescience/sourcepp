@@ -581,13 +581,10 @@ VTF::VTF(std::vector<std::byte>&& vtfData, bool parseHeaderOnly, bool hdr)
 
 			postHeaderReadTransform();
 
-			// This will always be DXT1
-			stream.skip<ImageFormat>();
-			stream >> this->thumbnailWidth >> this->thumbnailHeight;
+			// Usually DXT1, but some tools write other formats
+			stream >> this->thumbnailFormat >> this->thumbnailWidth >> this->thumbnailHeight;
 			if (this->thumbnailWidth == 0 || this->thumbnailHeight == 0) {
 				this->thumbnailFormat = ImageFormat::EMPTY;
-			} else {
-				this->thumbnailFormat = ImageFormat::DXT1;
 			}
 
 			if (this->version < 2) {
