@@ -338,8 +338,9 @@ std::optional<std::vector<std::byte>> VPK::readEntry(const std::string& path_) c
 	}
 	if (entryLength != entry->extraData.size()) {
 		if (entry->archiveIndex != VPK_DIR_INDEX) {
-			// Stored in a numbered archive
-			FileStream stream{this->getTruncatedFilepath() + '_' + string::padNumber(entry->archiveIndex, 3) + std::string{::isFPX(this) ? FPX_EXTENSION : VPK_EXTENSION}};
+			// Stored in a numbered archive (remove leading / from getTruncatedFilepath)
+			std::string numberedPath = this->getTruncatedFilepath().substr(1) + '_' + string::padNumber(entry->archiveIndex, 3) + std::string{::isFPX(this) ? FPX_EXTENSION : VPK_EXTENSION};
+			FileStream stream{numberedPath};
 			if (!stream) {
 				return std::nullopt;
 			}
