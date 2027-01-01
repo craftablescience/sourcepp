@@ -9,7 +9,16 @@ using namespace kvpp;
 using namespace kvpp::literals;
 using namespace sourcepp;
 
-// v1 and v2 are identical afaik...
+TEST(kvpp, dmx_binary_v1_legacy) {
+	const DMX dmx{fs::readFileBuffer(ASSET_ROOT "kvpp/dmx/binary_v1_legacy.dmx")};
+	ASSERT_TRUE(dmx);
+	EXPECT_EQ(dmx.getEncodingType(), DMX::ENCODING_BINARY_OLD);
+	EXPECT_EQ(dmx.getEncodingVersion(), 1);
+	EXPECT_EQ(dmx.getFormatType(), "dmx");
+	EXPECT_EQ(dmx.getFormatVersion(), 1);
+	EXPECT_EQ(dmx.getElementCount(), 7);
+}
+
 TEST(kvpp, dmx_binary_v2_pcf_v1_read) {
 	const DMX dmx{fs::readFileBuffer(ASSET_ROOT "kvpp/dmx/binary_v2_pcf_v1.dmx")};
 	ASSERT_TRUE(dmx);

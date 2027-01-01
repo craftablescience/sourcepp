@@ -512,7 +512,7 @@ DMX::DMX(std::span<const std::byte> dmxData) {
 	std::array<char, MAX_FORMAT_LENGTH> formatTypeData{};
 
 	static constexpr std::string_view HEADER_FORMAT = "<!-- dmx encoding %63s %i format %63s %i -->";
-	static constexpr std::string_view HEADER_FORMAT_OLD = "<!-- DMXVersion %63s_v%i -->";
+	static constexpr std::string_view HEADER_FORMAT_OLD = "<!-- DMXVersion %63s -->";
 
 #ifdef _WIN32
 	bool headerParsed = sscanf_s(header.c_str(), HEADER_FORMAT.data(), encodingTypeData.data(), MAX_FORMAT_LENGTH, &this->encodingVersion, formatTypeData.data(), MAX_FORMAT_LENGTH, &this->formatVersion);
@@ -522,9 +522,9 @@ DMX::DMX(std::span<const std::byte> dmxData) {
 	if (!headerParsed) {
 		// Try old header, then bail if it's genuinely malformed
 #ifdef _WIN32
-		headerParsed = sscanf_s(header.c_str(), HEADER_FORMAT_OLD.data(), encodingTypeData.data(), MAX_FORMAT_LENGTH, &this->encodingVersion);
+		headerParsed = sscanf_s(header.c_str(), HEADER_FORMAT_OLD.data(), encodingTypeData.data(), MAX_FORMAT_LENGTH);
 #else
-		headerParsed = std::sscanf(header.c_str(), HEADER_FORMAT_OLD.data(), encodingTypeData.data(), &this->encodingVersion); // NOLINT(*-err34-c)
+		headerParsed = std::sscanf(header.c_str(), HEADER_FORMAT_OLD.data(), encodingTypeData.data()); // NOLINT(*-err34-c)
 #endif
 		if (!headerParsed) {
 			this->encodingType = ENCODING_INVALID;
@@ -532,6 +532,7 @@ DMX::DMX(std::span<const std::byte> dmxData) {
 		}
 
 		this->formatType = "dmx";
+		this->formatVersion = 1;
 
 		std::string_view encodingTypeStr = encodingTypeData.data();
 		if (encodingTypeStr.starts_with("unicode_")) {
@@ -539,19 +540,34 @@ DMX::DMX(std::span<const std::byte> dmxData) {
 			encodingTypeStr = encodingTypeStr.substr(8);
 		}
 
-		if (encodingTypeStr == "binary") {
-			this->encodingType = ENCODING_BINARY_OLD;
-		} else if (encodingTypeStr == "sfm") {
-			this->encodingType = ENCODING_BINARY_OLD_SFM;
-			this->formatType = encodingTypeStr;
-			this->formatVersion = encodingVersion;
-		} else if (encodingTypeStr == "keyvalues2") {
-			this->encodingType = ENCODING_KEYVALUES2_OLD;
-		} else if (encodingTypeStr == "keyvalues2_flat") {
-			this->encodingType = ENCODING_KEYVALUES2_FLAT_OLD;
-		} else {
+		if (const auto vi = encodingTypeStr.find("_v"); vi == std::string_view::npos) {
+			this->encodingVersion = 1;
+
+			// ok well here's where we would set the encoding type...
+			// but every parseable type in this library has a version
 			this->encodingType = ENCODING_INVALID;
 			return;
+		} else {
+			if (!string::toInt(encodingTypeStr.substr(vi + 2), this->encodingVersion)) {
+				this->encodingType = ENCODING_INVALID;
+				return;
+			}
+			encodingTypeStr = encodingTypeStr.substr(0, vi);
+
+			if (encodingTypeStr == "binary") {
+				this->encodingType = ENCODING_BINARY_OLD;
+			} else if (encodingTypeStr == "sfm") {
+				this->encodingType = ENCODING_BINARY_OLD_SFM;
+				this->formatType = encodingTypeStr;
+				this->formatVersion = encodingVersion;
+			} else if (encodingTypeStr == "keyvalues2") {
+				this->encodingType = ENCODING_KEYVALUES2_OLD;
+			} else if (encodingTypeStr == "keyvalues2_flat") {
+				this->encodingType = ENCODING_KEYVALUES2_FLAT_OLD;
+			} else {
+				this->encodingType = ENCODING_INVALID;
+				return;
+			}
 		}
 	} else {
 		this->formatType = formatTypeData.data();
